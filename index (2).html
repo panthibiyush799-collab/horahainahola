@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Surprise</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body, html { height: 100%; font-family: 'Quicksand', sans-serif; display: flex; justify-content: center; align-items: center; background: linear-gradient(135deg, #ffe6f0, #ffd9e8); transition: background 0.5s ease; overflow: hidden; }
+.container { text-align: center; padding: 40px; border-radius: 20px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 8px 20px rgba(0,0,0,0.1); max-width: 500px; width: 90%; transition: all 0.5s ease; }
+h1 { font-size: 2.5em; margin-bottom: 20px; color: #ff4c8b; }
+p { font-size: 1.2em; margin-bottom: 30px; color: #333; }
+button { font-family: 'Quicksand', sans-serif; font-weight: 600; padding: 12px 25px; margin: 10px; font-size: 1em; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; }
+button:hover { transform: scale(1.05); }
+#refreshBtn { background: #ff6fa0; color: white; }
+#yesBtn { background: #ff4c8b; color: white; }
+#noBtn { background: #ffc0cb; color: white; position: relative; }
+.hidden { display: none; }
+ul { text-align: left; margin-top: 20px; font-size: 1em; color: #555; }
+.confetti { position: fixed; width: 10px; height: 10px; background-color: #ff4c8b; top: 0; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 404 Screen -->
+  <div id="errorScreen">
+    <h1>404</h1>
+    <p>Page Not Found</p>
+    <button id="refreshBtn">Refresh</button>
+  </div>
+
+  <!-- Valentine Invitation -->
+  <div id="valentineScreen" class="hidden">
+    <h1>Will you be my Valentine Monika? 💖</h1>
+    <div>
+      <button id="yesBtn">YES</button>
+      <button id="noBtn">NO 💔</button>
+    </div>
+    <div id="yesMessage" class="hidden">
+      <p>By clicking YES you agree to:</p>
+      <ul>
+        <li>Unlimited cuddles, kisses and hugs</li>
+        <li>Supporting Barcelona and Messi</li>
+        <li>Growing old with me and loving me more and more and more and more</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- Embedded sounds (base64) -->
+<audio id="yaySound" src="data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAA..." preload="auto"></audio>
+<audio id="crySound" src="data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAA..." preload="auto"></audio>
+
+<script>
+const refreshBtn = document.getElementById('refreshBtn');
+const errorScreen = document.getElementById('errorScreen');
+const valentineScreen = document.getElementById('valentineScreen');
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const yesMessage = document.getElementById('yesMessage');
+const body = document.body;
+
+const yaySound = document.getElementById('yaySound');
+const crySound = document.getElementById('crySound');
+
+// 404 -> Valentine
+refreshBtn.addEventListener('click', () => {
+  errorScreen.classList.add('hidden');
+  valentineScreen.classList.remove('hidden');
+});
+
+// YES button
+yesBtn.addEventListener('click', () => {
+  yesMessage.classList.remove('hidden');
+  yesBtn.style.display = 'none';
+  noBtn.style.display = 'none';
+  triggerConfetti(50, 5000);
+  yaySound.currentTime = 0;
+  yaySound.play();
+});
+
+// NO button
+let noClicks = 0;
+noBtn.addEventListener('click', () => {
+  noClicks++;
+  crySound.currentTime = 0;
+  crySound.play();
+  if(noClicks === 2) noBtn.textContent = 'NO 😭';
+  moveButtonRandom(noBtn);
+  changeBackground();
+});
+
+function moveButtonRandom(btn){
+  const maxX = window.innerWidth - btn.offsetWidth - 20;
+  const maxY = window.innerHeight - btn.offsetHeight - 20;
+  const randX = Math.floor(Math.random() * maxX);
+  const randY = Math.floor(Math.random() * maxY);
+  btn.style.position = 'absolute';
+  btn.style.left = randX + 'px';
+  btn.style.top = randY + 'px';
+}
+
+function changeBackground(){
+  const gradients = [
+    'linear-gradient(135deg, #ffe6f0, #ffd9e8)',
+    'linear-gradient(135deg, #ffb6c1, #ff69b4)',
+    'linear-gradient(135deg, #ff9a9e, #fecfef)',
+    'linear-gradient(135deg, #fbc2eb, #a6c1ee)',
+    'linear-gradient(135deg, #fddb92, #d1fdff)'
+  ];
+  const randIndex = Math.floor(Math.random() * gradients.length);
+  body.style.background = gradients[randIndex];
+}
+
+function triggerConfetti(count, duration){
+  const confettiElements = [];
+  for(let i=0;i<count;i++){
+    const confetti = document.createElement('div');
+    confetti.classList.add('confetti');
+    confetti.style.left = Math.random() * window.innerWidth + 'px';
+    confetti.style.backgroundColor = `hsl(${Math.random()*360},100%,70%)`;
+    confetti.style.animationDuration = (2+Math.random()*3)+'s';
+    document.body.appendChild(confetti);
+    confettiElements.push(confetti);
+  }
+  setTimeout(()=>{ confettiElements.forEach(c=>c.remove()); }, duration);
+}
+
+window.addEventListener('resize', () => {
+  if(!noBtn.style.left||!noBtn.style.top)return;
+  const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+  const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+  let left = parseInt(noBtn.style.left);
+  let top = parseInt(noBtn.style.top);
+  if(left>maxX) noBtn.style.left = maxX+'px';
+  if(top>maxY) noBtn.style.top = maxY+'px';
+});
+</script>
+</body>
+</html>
